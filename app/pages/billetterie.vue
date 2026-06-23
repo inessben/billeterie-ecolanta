@@ -95,7 +95,10 @@
                 </select>
               </div>
             </div>
-            <button type="submit" class="btn btn-primary btn-lg">Confirmer mon inscription</button>
+            <p v-if="error" class="form-error">{{ error }}</p>
+            <button type="submit" class="btn btn-primary btn-lg" :disabled="sending || bookingDone">
+              {{ sending ? 'Envoi en cours...' : 'Confirmer mon inscription' }}
+            </button>
           </form>
         </div>
 
@@ -119,7 +122,11 @@ const includes = [
   { icon: '📸', title: 'Photocall', desc: 'Session photos et interviews des lauréats.' },
 ]
 
+const FORMSPREE_ID = 'mykqzpqw'
+
 const bookingDone = ref(false)
+const sending = ref(false)
+const error = ref('')
 const formSection = ref(null)
 const successRef = ref(null)
 const billHero = ref(null)
@@ -134,11 +141,32 @@ const form = reactive({
   source: '',
 })
 
-function submitBooking() {
-  bookingDone.value = true
-  nextTick(() => {
-    successRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  })
+async function submitBooking() {
+  sending.value = true
+  error.value = ''
+  try {
+    const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prénom: form.firstName,
+        nom: form.lastName,
+        email: form.email,
+        téléphone: form.phone,
+        nombre_personnes: form.qty,
+        source: form.source,
+      }),
+    })
+    if (!res.ok) throw new Error()
+    bookingDone.value = true
+    nextTick(() => {
+      successRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+  } catch {
+    error.value = 'Une erreur est survenue. Veuillez réessayer.'
+  } finally {
+    sending.value = false
+  }
 }
 
 function resetForm() {
@@ -419,6 +447,16 @@ onMounted(async () => {
   margin-top: 1rem !important;
   color: var(--gold) !important;
   font-weight: 700;
+}
+
+.form-error {
+  color: #ff6b6b;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 @media (max-width: 768px) {

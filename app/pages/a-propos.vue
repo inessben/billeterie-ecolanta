@@ -3,7 +3,7 @@
     <section class="about-hero">
       <div class="about-hero-bg"></div>
       <div class="about-hero-content" ref="aboutHeroContent">
-        <h1>L'histoire d'<span class="text-gold">ÉcoLanta</span></h1>
+        <h2>L'histoire d'<span class="text-gold">ÉcoLanta</span></h2>
         <p>Un projet éducatif, écologique et citoyen porté par les Scouts Musulmans de France et l'association Sœurs des Cœurs.</p>
       </div>
     </section>
