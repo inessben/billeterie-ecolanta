@@ -8,7 +8,6 @@
     <div class="footer-content">
       <div class="footer-grid">
         <div class="footer-col">
-          <img src="/logo.png" alt="ÉcoLanta" class="footer-logo" />
           <p>Une aventure écologique et citoyenne imaginée par des jeunes pour des jeunes.</p>
         </div>
         <div class="footer-col">
