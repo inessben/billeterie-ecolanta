@@ -24,6 +24,8 @@
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
+  margin: 0;
+  padding: 0;
 }
 
 body {
@@ -31,6 +33,10 @@ body {
   color: var(--text);
   background: var(--white);
   overflow-x: hidden;
+}
+
+#__nuxt, #__layout, #app {
+  height: 100%;
 }
 
 h1, h2, h3, h4 {

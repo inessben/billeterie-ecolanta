@@ -27,7 +27,9 @@
           <h4>Événement</h4>
           <p>30 Juin 2026</p>
           <p>20h00 - 23h00</p>
-          <p>L'Auditorium, Bondy</p>
+          <a href="https://www.ville-bondy.fr/mon-quotidien/culture/auditorium/" target="_blank" rel="noopener noreferrer">
+            <p>L'Auditorium, Bondy</p>
+          </a>
         </div>
       </div>
       <div class="footer-bottom">

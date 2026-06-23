@@ -1,5 +1,5 @@
 <template>
-  <nav :class="['navbar', { scrolled }]">
+  <nav :class="['navbar', { scrolled, 'menu-open': menuOpen }]">
     <div class="navbar-inner">
       <NuxtLink to="/" class="logo">
         <img src="/logo.png" alt="ÉcoLanta" />
@@ -21,9 +21,20 @@
 const menuOpen = ref(false)
 const scrolled = ref(false)
 
+const updateScrolled = () => {
+  scrolled.value = window.scrollY > 50
+}
+
 if (import.meta.client) {
-  window.addEventListener('scroll', () => {
-    scrolled.value = window.scrollY > 50
+  window.addEventListener('scroll', updateScrolled)
+
+  watch(menuOpen, (isOpen) => {
+    document.body.classList.toggle('menu-open', isOpen)
+  })
+
+  onBeforeUnmount(() => {
+    window.removeEventListener('scroll', updateScrolled)
+    document.body.classList.remove('menu-open')
   })
 }
 </script>
@@ -108,6 +119,7 @@ if (import.meta.client) {
   width: 30px;
   height: 24px;
   position: relative;
+  z-index: 1002;
 }
 .burger span,
 .burger span::before,
@@ -128,16 +140,23 @@ if (import.meta.client) {
 
 @media (max-width: 768px) {
   .burger { display: block; }
+  :global(body.menu-open) {
+    overflow: hidden;
+  }
   .nav-links {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
+    z-index: 1001;
+    height: 100vh;
+    height: 100dvh;
+    padding: 6rem 2rem 2rem;
     background: rgba(26, 58, 42, 0.98);
     flex-direction: column;
     justify-content: center;
+    align-items: center;
     gap: 2.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     transform: translateX(100%);
     transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }

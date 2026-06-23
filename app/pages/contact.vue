@@ -3,7 +3,6 @@
     <section class="contact-hero">
       <div class="contact-hero-bg"></div>
       <div class="contact-hero-content" ref="contactHero">
-        <span class="section-tag">Contact</span>
         <h1>Parlons <span class="text-gold">ensemble</span></h1>
         <p>Une question sur l'événement, un partenariat, ou simplement envie d'en savoir plus ? Contactez-nous.</p>
       </div>
