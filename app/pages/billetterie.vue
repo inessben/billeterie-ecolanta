@@ -26,18 +26,19 @@
               <span>Horaires</span>
             </div>
           </div>
-          <div class="info-item">
-            <span class="info-icon">👥</span>
-            <div>
-              <strong>250 places</strong>
-              <span>Capacité limitée</span>
-            </div>
-          </div>
+
           <div class="info-item">
             <span class="info-icon">📌</span>
             <div>
               <strong>L'Auditorium, Bondy</strong>
               <span>Lieu de l'événement</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-icon">👗</span>
+            <div>
+              <strong>Chic & Élégant</strong>
+              <span>Dress code</span>
             </div>
           </div>
         </div>
