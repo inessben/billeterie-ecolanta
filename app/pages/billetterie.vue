@@ -53,41 +53,25 @@
           </div>
         </div>
 
-        <!-- FORMULAIRE D'INSCRIPTION -->
-        <div v-if="!bookingDone" class="booking-form" ref="formSection">
+        <!-- ÉTAPE 1 : NOMBRE DE PERSONNES -->
+        <div v-if="step === 'qty'" class="booking-form" ref="formSection">
           <h2>Inscription <span class="text-gold">gratuite</span></h2>
           <p class="form-desc">Les places sont limitées à 250 personnes. Inscrivez-vous pour garantir votre présence.</p>
-          <form @submit.prevent="submitBooking">
+          <form @submit.prevent="startRegistration">
             <div class="form-grid">
               <div class="form-group">
-                <label>Prénom *</label>
-                <input v-model="form.firstName" type="text" required placeholder="Votre prénom" />
-              </div>
-              <div class="form-group">
-                <label>Nom *</label>
-                <input v-model="form.lastName" type="text" required placeholder="Votre nom" />
-              </div>
-              <div class="form-group">
-                <label>Email *</label>
-                <input v-model="form.email" type="email" required placeholder="votre@email.com" />
-              </div>
-              <div class="form-group">
-                <label>Téléphone</label>
-                <input v-model="form.phone" type="tel" placeholder="06 XX XX XX XX" />
-              </div>
-              <div class="form-group">
-                <label>Nombre de personnes *</label>
-                <select v-model="form.qty">
+                <label>Nombre de personnes à inscrire *</label>
+                <select v-model="totalPersons">
                   <option v-for="n in 10" :key="n" :value="n">{{ n }} {{ n === 1 ? 'personne' : 'personnes' }}</option>
                 </select>
               </div>
               <div class="form-group">
                 <label>Comment avez-vous connu ÉcoLanta ?</label>
-                <select v-model="form.source">
-                  <option value=""> Sélectionner </option>
+                <select v-model="source">
+                  <option value="">Sélectionner</option>
                   <option value="reseaux">Réseaux sociaux</option>
                   <option value="rue">Dans la rue</option>
-                  <option value=" amis">Des amis</option>
+                  <option value="amis">Des amis</option>
                   <option value="bouche">Bouche à oreille</option>
                   <option value="scouts">Scouts Musulmans de France</option>
                   <option value="soeurs">Association Sœurs des Cœurs</option>
@@ -95,18 +79,61 @@
                 </select>
               </div>
             </div>
-            <p v-if="error" class="form-error">{{ error }}</p>
-            <button type="submit" class="btn btn-primary btn-lg" :disabled="sending || bookingDone">
-              {{ sending ? 'Envoi en cours...' : 'Confirmer mon inscription' }}
+            <button type="submit" class="btn btn-primary btn-lg">
+              Continuer
             </button>
           </form>
         </div>
 
-        <div v-if="bookingDone" class="booking-success" ref="successRef">
+        <!-- ÉTAPE 2 : FORMULAIRE PAR PERSONNE -->
+        <div v-if="step === 'person'" class="booking-form" ref="formSection">
+          <h2>Inscription <span class="text-gold">gratuite</span></h2>
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" :style="{ width: ((currentPerson) / totalPersons * 100) + '%' }"></div>
+          </div>
+          <p class="form-desc">
+            Personne {{ currentPerson + 1 }} sur {{ totalPersons }}
+            <span v-if="totalPersons > 1"> — Remplissez les informations de chaque participant</span>
+          </p>
+          <form @submit.prevent="submitPerson">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Prénom *</label>
+                <input v-model="personForm.firstName" type="text" required placeholder="Prénom" />
+              </div>
+              <div class="form-group">
+                <label>Nom *</label>
+                <input v-model="personForm.lastName" type="text" required placeholder="Nom" />
+              </div>
+              <div class="form-group">
+                <label>Email *</label>
+                <input v-model="personForm.email" type="email" required placeholder="email@exemple.com" />
+              </div>
+              <div class="form-group">
+                <label>Téléphone</label>
+                <input v-model="personForm.phone" type="tel" placeholder="06 XX XX XX XX" />
+              </div>
+            </div>
+            <p v-if="error" class="form-error">{{ error }}</p>
+            <div class="form-actions">
+              <button type="button" class="btn btn-back" @click="goBack">Retour</button>
+              <button type="submit" class="btn btn-primary btn-lg" :disabled="sending">
+                {{ sending ? 'Envoi en cours...' : (currentPerson + 1 < totalPersons ? 'Suivant' : 'Confirmer l\'inscription') }}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ÉTAPE 3 : SUCCÈS -->
+        <div v-if="step === 'done'" class="booking-success" ref="successRef">
           <div class="success-icon">✓</div>
           <h2>Inscription confirmée !</h2>
-          <p>Merci <strong>{{ form.firstName }}</strong>, votre inscription pour <strong>{{ form.qty }} {{ form.qty === 1 ? 'personne' : 'personnes' }}</strong> a bien été enregistrée.</p>
-          <p>Un email de confirmation sera envoyé à <strong>{{ form.email }}</strong>.</p>
+          <p>
+            <strong>{{ totalPersons }} {{ totalPersons === 1 ? 'personne a' : 'personnes ont' }}</strong> bien été {{ totalPersons === 1 ? 'inscrite' : 'inscrites' }}.
+          </p>
+          <div v-if="registeredNames.length" class="registered-list">
+            <p v-for="(name, i) in registeredNames" :key="i">{{ i + 1 }}. {{ name }}</p>
+          </div>
           <p class="success-note">Rendez-vous le 30 juin 2026 !</p>
           <button class="btn btn-outline-light" @click="resetForm">Inscrire d'autres personnes</button>
         </div>
@@ -124,7 +151,7 @@ const includes = [
 
 const FORMSPREE_ID = 'mykqzpqw'
 
-const bookingDone = ref(false)
+const step = ref('qty')
 const sending = ref(false)
 const error = ref('')
 const formSection = ref(null)
@@ -132,16 +159,43 @@ const successRef = ref(null)
 const billHero = ref(null)
 const includesSection = ref(null)
 
-const form = reactive({
+const totalPersons = ref(1)
+const source = ref('')
+const currentPerson = ref(0)
+const registeredNames = ref([])
+
+const personForm = reactive({
   firstName: '',
   lastName: '',
   email: '',
   phone: '',
-  qty: 1,
-  source: '',
 })
 
-async function submitBooking() {
+function startRegistration() {
+  currentPerson.value = 0
+  registeredNames.value = []
+  step.value = 'person'
+  nextTick(() => {
+    formSection.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  })
+}
+
+function goBack() {
+  if (currentPerson.value === 0) {
+    step.value = 'qty'
+  } else {
+    currentPerson.value--
+    personForm.firstName = ''
+    personForm.lastName = ''
+    personForm.email = ''
+    personForm.phone = ''
+  }
+  nextTick(() => {
+    formSection.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  })
+}
+
+async function submitPerson() {
   sending.value = true
   error.value = ''
   try {
@@ -149,19 +203,33 @@ async function submitBooking() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        prénom: form.firstName,
-        nom: form.lastName,
-        email: form.email,
-        téléphone: form.phone,
-        nombre_personnes: form.qty,
-        source: form.source,
+        prénom: personForm.firstName,
+        nom: personForm.lastName,
+        email: personForm.email,
+        téléphone: personForm.phone,
+        personne: `${currentPerson.value + 1} sur ${totalPersons.value}`,
+        source: source.value,
       }),
     })
     if (!res.ok) throw new Error()
-    bookingDone.value = true
-    nextTick(() => {
-      successRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    })
+
+    registeredNames.value.push(`${personForm.firstName} ${personForm.lastName}`)
+
+    if (currentPerson.value + 1 < totalPersons.value) {
+      currentPerson.value++
+      personForm.firstName = ''
+      personForm.lastName = ''
+      personForm.email = ''
+      personForm.phone = ''
+      nextTick(() => {
+        formSection.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      })
+    } else {
+      step.value = 'done'
+      nextTick(() => {
+        successRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      })
+    }
   } catch {
     error.value = 'Une erreur est survenue. Veuillez réessayer.'
   } finally {
@@ -170,13 +238,15 @@ async function submitBooking() {
 }
 
 function resetForm() {
-  form.firstName = ''
-  form.lastName = ''
-  form.email = ''
-  form.phone = ''
-  form.qty = 1
-  form.source = ''
-  bookingDone.value = false
+  totalPersons.value = 1
+  source.value = ''
+  currentPerson.value = 0
+  registeredNames.value = []
+  personForm.firstName = ''
+  personForm.lastName = ''
+  personForm.email = ''
+  personForm.phone = ''
+  step.value = 'qty'
   nextTick(() => {
     formSection.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   })
@@ -457,6 +527,51 @@ onMounted(async () => {
 .btn:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+.progress-bar-container {
+  width: 100%;
+  height: 6px;
+  background: #ddd;
+  border-radius: 3px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.btn-back {
+  background: transparent;
+  border: 2px solid #ccc;
+  color: #666;
+}
+.btn-back:hover {
+  border-color: var(--green-dark);
+  color: var(--green-dark);
+}
+
+.registered-list {
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 1rem 1.5rem;
+  margin: 1rem auto;
+  max-width: 350px;
+  text-align: left;
+}
+.registered-list p {
+  margin: 0.3rem 0;
+  color: rgba(255,255,255,0.9) !important;
+  font-size: 0.95rem;
 }
 
 @media (max-width: 768px) {
