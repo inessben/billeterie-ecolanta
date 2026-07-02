@@ -3,6 +3,13 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-bg">
+        <video ref="heroVideo" :class="{ 'is-loaded': videoLoaded }" class="hero-video" @canplay="onVideoCanPlay" autoplay muted loop playsinline>
+          <source src="/hero.mp4" type="video/mp4" />
+        </video>
+        <div :class="['hero-overlay', { 'is-loaded': videoLoaded }]" ></div>
+        <div v-if="!videoLoaded" class="hero-video-loader" aria-hidden="true">
+          <div class="spinner" role="img" aria-label="Chargement de la vidéo"></div>
+        </div>
         <ClientOnly>
           <div class="hero-particles">
             <span v-for="i in 20" :key="i" class="particle" :style="particleStyle(i)"></span>
@@ -18,10 +25,10 @@
         </h2>
         <p class="hero-sub" ref="heroSub">Projection exclusive du film documentaire & cérémonie de remise des prix. Vivez l'aboutissement de 6 mois d'engagement écologique.</p>
         <div class="hero-actions" ref="heroActions">
-          <NuxtLink to="/billetterie" class="btn btn-primary">Réserver ma place</NuxtLink>
+          <button class="btn btn-primary" aria-disabled="true" disabled>Réserver ma place</button>
           <NuxtLink to="/a-propos" class="btn btn-outline">Découvrir le projet</NuxtLink>
         </div>
-      </div>>
+      </div>
     </section>
 
     <!-- CHIFFRES -->
@@ -67,13 +74,20 @@
       <div class="cta-inner">
         <h2>Prêt à visionner<br /><span class="text-pink">l'aventure</span> ?</h2>
         <p>250 places disponibles, attention ça part vite ...</p>
-        <NuxtLink to="/billetterie" class="btn btn-primary btn-lg">Réserver maintenant</NuxtLink>
+        <button class="btn btn-primary btn-lg" aria-disabled="true" disabled>Réserver maintenant</button>
       </div>
     </section>
   </div>
 </template>
 
 <script setup>
+useHead({
+  title: 'Accueil - ÉcoLanta 2026',
+  meta: [
+    { name: 'description', content: 'ÉcoLanta 2026 — Projection du film documentaire et soirée de remise des prix. Réservez votre place.' },
+  ],
+  link: [{ rel: 'canonical', href: 'https://www.ecolanta.fr/' }]
+})
 const stats = [
   { number: '6', label: 'mois de projet' },
   { number: '4', label: 'jours de finale' },
@@ -112,6 +126,12 @@ const statsSection = ref(null)
 const conceptSection = ref(null)
 const timelineSection = ref(null)
 const ctaSection = ref(null)
+const heroVideo = ref(null)
+const videoLoaded = ref(false)
+
+function onVideoCanPlay() {
+  videoLoaded.value = true
+}
 
 onMounted(async () => {
   const { gsap } = await import('gsap')
@@ -173,6 +193,50 @@ onMounted(async () => {
   position: absolute;
   inset: 0;
   background: var(--green-dark);
+}
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.9s cubic-bezier(0.2,0.9,0.2,1);
+}
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.9s cubic-bezier(0.2,0.9,0.2,1);
+}
+.hero-video.is-loaded,
+.hero-overlay.is-loaded {
+  opacity: 1;
+}
+
+.hero-video-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.spinner {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 5px solid rgba(255,255,255,0.12);
+  border-top-color: var(--gold);
+  animation: spin 1s linear infinite;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 .hero-gradient {
   position: absolute;

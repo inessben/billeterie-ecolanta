@@ -1,0 +1,10 @@
+User-agent: *
+# Allow all crawlers by default. Adjust Disallow rules as needed.
+Disallow:
+
+# Sitemap (replace with your production URL if different)
+Sitemap: https://www.ecolanta.fr/sitemap.xml
+
+# Google-specific rules (example)
+User-agent: Googlebot
+Allow: /

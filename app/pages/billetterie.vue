@@ -54,89 +54,98 @@
           </div>
         </div>
 
-        <!-- ÉTAPE 1 : NOMBRE DE PERSONNES -->
-        <div v-if="step === 'qty'" class="booking-form" ref="formSection">
-          <h2>Inscription <span class="text-gold">gratuite</span></h2>
-          <p class="form-desc">Les places sont limitées à 250 personnes. Inscrivez-vous pour garantir votre présence.</p>
-          <form @submit.prevent="startRegistration">
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Nombre de personnes à inscrire *</label>
-                <select v-model="totalPersons">
-                  <option v-for="n in 10" :key="n" :value="n">{{ n }} {{ n === 1 ? 'personne' : 'personnes' }}</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Comment avez-vous connu ÉcoLanta ?</label>
-                <select v-model="source">
-                  <option value="">Sélectionner</option>
-                  <option value="reseaux">Réseaux sociaux</option>
-                  <option value="rue">Dans la rue</option>
-                  <option value="amis">Des amis</option>
-                  <option value="bouche">Bouche à oreille</option>
-                  <option value="scouts">Scouts Musulmans de France</option>
-                  <option value="soeurs">Association Sœurs des Cœurs</option>
-                  <option value="autre">Autre</option>
-                </select>
-              </div>
-            </div>
-            <button type="submit" class="btn btn-primary btn-lg">
-              Continuer
-            </button>
-          </form>
-        </div>
-
-        <!-- ÉTAPE 2 : FORMULAIRE PAR PERSONNE -->
-        <div v-if="step === 'person'" class="booking-form" ref="formSection">
-          <h2>Inscription <span class="text-gold">gratuite</span></h2>
-          <div class="progress-bar-container">
-            <div class="progress-bar-fill" :style="{ width: ((currentPerson) / totalPersons * 100) + '%' }"></div>
+        <div class="booking-area">
+          <div v-if="!registrationOpen" class="booking-closed">
+            <h2>Inscriptions fermées</h2>
+            <p>Les inscriptions sont actuellement fermées. Aucune action n'est possible pour le moment.</p>
           </div>
-          <p class="form-desc">
-            Personne {{ currentPerson + 1 }} sur {{ totalPersons }}
-            <span v-if="totalPersons > 1"> — Remplissez les informations de chaque participant</span>
-          </p>
-          <form @submit.prevent="submitPerson">
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Prénom *</label>
-                <input v-model="personForm.firstName" type="text" required placeholder="Prénom" />
-              </div>
-              <div class="form-group">
-                <label>Nom *</label>
-                <input v-model="personForm.lastName" type="text" required placeholder="Nom" />
-              </div>
-              <div class="form-group">
-                <label>Email *</label>
-                <input v-model="personForm.email" type="email" required placeholder="email@exemple.com" />
-              </div>
-              <div class="form-group">
-                <label>Téléphone</label>
-                <input v-model="personForm.phone" type="tel" placeholder="06 XX XX XX XX" />
-              </div>
-            </div>
-            <p v-if="error" class="form-error">{{ error }}</p>
-            <div class="form-actions">
-              <button type="button" class="btn btn-back" @click="goBack">Retour</button>
-              <button type="submit" class="btn btn-primary btn-lg" :disabled="sending">
-                {{ sending ? 'Envoi en cours...' : (currentPerson + 1 < totalPersons ? 'Suivant' : 'Confirmer l\'inscription') }}
-              </button>
-            </div>
-          </form>
-        </div>
 
-        <!-- ÉTAPE 3 : SUCCÈS -->
-        <div v-if="step === 'done'" class="booking-success" ref="successRef">
-          <div class="success-icon">✓</div>
-          <h2>Inscription confirmée !</h2>
-          <p>
-            <strong>{{ totalPersons }} {{ totalPersons === 1 ? 'personne a' : 'personnes ont' }}</strong> bien été {{ totalPersons === 1 ? 'inscrite' : 'inscrites' }}.
-          </p>
-          <div v-if="registeredNames.length" class="registered-list">
-            <p v-for="(name, i) in registeredNames" :key="i">{{ i + 1 }}. {{ name }}</p>
+          <div v-else class="booking-forms">
+            <!-- ÉTAPE 1 : NOMBRE DE PERSONNES -->
+            <div v-if="step === 'qty'" class="booking-form" ref="formSection">
+              <h2>Inscription <span class="text-gold">gratuite</span></h2>
+              <p class="form-desc">Les places sont limitées à 250 personnes. Inscrivez-vous pour garantir votre présence.</p>
+              <form @submit.prevent="startRegistration">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Nombre de personnes à inscrire *</label>
+                    <select v-model="totalPersons">
+                      <option v-for="n in 10" :key="n" :value="n">{{ n }} {{ n === 1 ? 'personne' : 'personnes' }}</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Comment avez-vous connu ÉcoLanta ?</label>
+                    <select v-model="source">
+                      <option value="">Sélectionner</option>
+                      <option value="reseaux">Réseaux sociaux</option>
+                      <option value="rue">Dans la rue</option>
+                      <option value="amis">Des amis</option>
+                      <option value="bouche">Bouche à oreille</option>
+                      <option value="scouts">Scouts Musulmans de France</option>
+                      <option value="soeurs">Association Sœurs des Cœurs</option>
+                      <option value="autre">Autre</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">
+                  Continuer
+                </button>
+              </form>
+            </div>
+
+            <!-- ÉTAPE 2 : FORMULAIRE PAR PERSONNE -->
+            <div v-if="step === 'person'" class="booking-form" ref="formSection">
+              <h2>Inscription <span class="text-gold">gratuite</span></h2>
+              <div class="progress-bar-container">
+                <div class="progress-bar-fill" :style="{ width: ((currentPerson) / totalPersons * 100) + '%' }"></div>
+              </div>
+              <p class="form-desc">
+                Personne {{ currentPerson + 1 }} sur {{ totalPersons }}
+                <span v-if="totalPersons > 1"> — Remplissez les informations de chaque participant</span>
+              </p>
+              <form @submit.prevent="submitPerson">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Prénom *</label>
+                    <input v-model="personForm.firstName" type="text" required placeholder="Prénom" />
+                  </div>
+                  <div class="form-group">
+                    <label>Nom *</label>
+                    <input v-model="personForm.lastName" type="text" required placeholder="Nom" />
+                  </div>
+                  <div class="form-group">
+                    <label>Email *</label>
+                    <input v-model="personForm.email" type="email" required placeholder="email@exemple.com" />
+                  </div>
+                  <div class="form-group">
+                    <label>Téléphone</label>
+                    <input v-model="personForm.phone" type="tel" placeholder="06 XX XX XX XX" />
+                  </div>
+                </div>
+                <p v-if="error" class="form-error">{{ error }}</p>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-back" @click="goBack">Retour</button>
+                  <button type="submit" class="btn btn-primary btn-lg" :disabled="sending">
+                    {{ sending ? 'Envoi en cours...' : (currentPerson + 1 < totalPersons ? 'Suivant' : 'Confirmer l\'inscription') }}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- ÉTAPE 3 : SUCCÈS -->
+            <div v-if="step === 'done'" class="booking-success" ref="successRef">
+              <div class="success-icon">✓</div>
+              <h2>Inscription confirmée !</h2>
+              <p>
+                <strong>{{ totalPersons }} {{ totalPersons === 1 ? 'personne a' : 'personnes ont' }}</strong> bien été {{ totalPersons === 1 ? 'inscrite' : 'inscrites' }}.
+              </p>
+              <div v-if="registeredNames.length" class="registered-list">
+                <p v-for="(name, i) in registeredNames" :key="i">{{ i + 1 }}. {{ name }}</p>
+              </div>
+              <p class="success-note">Rendez-vous le 30 juin 2026 !</p>
+              <button class="btn btn-outline-light" @click="resetForm">Inscrire d'autres personnes</button>
+            </div>
           </div>
-          <p class="success-note">Rendez-vous le 30 juin 2026 !</p>
-          <button class="btn btn-outline-light" @click="resetForm">Inscrire d'autres personnes</button>
         </div>
       </div>
     </section>
@@ -144,6 +153,13 @@
 </template>
 
 <script setup>
+useHead({
+  title: 'Billetterie - ÉcoLanta 2026',
+  meta: [
+    { name: 'description', content: 'Réservez votre place pour la projection du film ÉcoLanta le 30 juin 2026. Places limitées.' },
+  ],
+  link: [{ rel: 'canonical', href: 'https://www.ecolanta.fr/billetterie' }]
+})
 const includes = [
   { icon: '🎬', title: 'Projection exclusive', desc: 'Film documentaire retraçant la finale immersive de 4 jours.' },
   { icon: '🏆', title: 'Remise des prix', desc: 'Annonce du grand vainqueur qui repartira avec 1 000 €.' },
@@ -151,6 +167,8 @@ const includes = [
 ]
 
 const FORMSPREE_ID = 'mykqzpqw'
+
+const registrationOpen = ref(false)
 
 const step = ref('qty')
 const sending = ref(false)
@@ -407,6 +425,14 @@ onMounted(async () => {
   background: var(--gray-light);
   padding: 3rem;
   border-radius: 16px;
+}
+
+.booking-closed {
+  background: #f5f5f6;
+  padding: 3rem;
+  border-radius: 12px;
+  text-align: center;
+  color: #444;
 }
 .booking-form h2 {
   font-size: 1.8rem;

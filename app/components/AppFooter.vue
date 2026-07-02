@@ -19,8 +19,8 @@
         </div>
         <div class="footer-col">
           <h4>Partenaires</h4>
-          <p>Scouts Musulmans de France</p>
-          <p>Association Sœurs des Cœurs</p>
+          <a href="https://www.instagram.com/smf.bondy/" target="_blank" rel="noopener noreferrer">Scouts Musulmans de France - Bondy</a>
+          <a href="https://www.instagram.com/soeursdescoeurs/" target="_blank" rel="noopener noreferrer">Association Sœurs des Cœurs</a>
         </div>
         <div class="footer-col">
           <h4>Événement</h4>
@@ -32,6 +32,9 @@
         </div>
       </div>
       <div class="footer-bottom">
+        <div class="social-links">
+          <a href="https://www.instagram.com/ecolanta_/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        </div>
         <p>&copy; 2026 ÉcoLanta - Tous droits réservés</p>
       </div>
     </div>
@@ -100,6 +103,14 @@
 .footer-bottom p {
   color: rgba(255,255,255,0.4);
   font-size: 0.85rem;
+}
+.social-links {
+  margin-bottom: 0.6rem;
+}
+.social-links a {
+  color: rgba(255,255,255,0.8);
+  margin-right: 1rem;
+  text-decoration: underline;
 }
 @media (max-width: 768px) {
   .footer-grid {

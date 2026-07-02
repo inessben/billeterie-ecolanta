@@ -71,6 +71,13 @@
 </template>
 
 <script setup>
+useHead({
+  title: 'Contact - ÉcoLanta 2026',
+  meta: [
+    { name: 'description', content: 'Contactez l’équipe ÉcoLanta pour toute question concernant la soirée du 30 juin 2026.' },
+  ],
+  link: [{ rel: 'canonical', href: 'https://www.ecolanta.fr/contact' }]
+})
 const FORMSPREE_ID = 'mqevalve' 
 
 const sent = ref(false)

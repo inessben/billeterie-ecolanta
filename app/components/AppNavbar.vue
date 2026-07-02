@@ -2,7 +2,7 @@
   <nav :class="['navbar', { scrolled, 'menu-open': menuOpen }]">
     <div class="navbar-inner">
       <NuxtLink to="/" class="logo">
-        <img src="/logo.png" alt="ÉcoLanta" />
+        <img src="/logo.png" alt="ÉcoLanta" loading="lazy" />
       </NuxtLink>
       <div :class="['nav-links', { open: menuOpen }]">
         <NuxtLink to="/" @click="menuOpen = false">Accueil</NuxtLink>

@@ -60,6 +60,13 @@
 </template>
 
 <script setup>
+useHead({
+  title: 'À propos - ÉcoLanta 2026',
+  meta: [
+    { name: 'description', content: "Découvrez l'histoire d'ÉcoLanta, son équipe et ses partenaires." },
+  ],
+  link: [{ rel: 'canonical', href: 'https://www.ecolanta.fr/a-propos' }]
+})
 const actions = [
   { icon: '🎙️', title: 'Podcasts', desc: 'Création et enregistrement de podcasts thématiques sur l\'écologie.' },
   { icon: '📹', title: 'Micro-trottoirs', desc: 'Interroger le grand public sur les enjeux environnementaux.' },

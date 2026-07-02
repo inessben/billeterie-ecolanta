@@ -33,6 +33,28 @@ export default defineNuxtConfig({
         { name: 'twitter:image', content: image },
         { name: 'twitter:image:alt', content: 'Logo ÉcoLanta 2026' },
       ],
+      link: [
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'canonical', href: 'https://www.ecolanta.fr/' },
+        { rel: 'alternate', hreflang: 'fr', href: 'https://www.ecolanta.fr/' },
+      ],
+      script: [
+        (
+          {
+            id: 'ld-org',
+            children: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              "name": "ÉcoLanta",
+              "url": "https://www.ecolanta.fr",
+              "logo": "https://www.ecolanta.fr/logo.png",
+              "sameAs": ["https://www.instagram.com/ecolanta_/"]
+            }),
+            type: 'application/ld+json'
+          } as any
+        )
+      ] as any,
+      
       htmlAttrs: { lang: 'fr' },
     },
     pageTransition: { name: 'page', mode: 'out-in' },
